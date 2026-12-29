@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оперативный планшет</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="map.js"></script>
+  <script defer src="uav.js"></script>
+  <script defer src="comms.js"></script>
+  <script defer src="aar.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header><strong>ОПЕРАТИВНЫЙ ПЛАНШЕТ</strong><span id="clock"></span></header>
+  <main class="layout">
+    <section class="radio"><h2>Радиоэфир</h2><div id="log" role="log"></div></section>
+    <section class="map"><h2>Карта района · 4 × 4 км</h2>
+      <canvas id="map" width="640" height="640" aria-label="Карта района"></canvas>
+      <div class="controls"><button id="mark">Поставить метку</button><button id="clear">Удалить метки</button></div>
+      <p id="hint">Выберите постановку метки и нажмите на карту.</p>
+    </section>
+    <section class="monitor"><h2>Монитор наблюдения</h2>
+      <canvas id="feed" width="400" height="220" aria-label="Обзор выбранного квадрата"></canvas>
+      <label>Квадрат <select id="sector"></select></label>
+      <p id="battery"></p><progress id="charge" max="100" value="100"></progress>
+      <button id="rotate">Заменить борт</button>
+    </section>
+    <section class="status"><h2>Состояние штаба</h2><div id="staff"></div>
+      <p id="phase"></p><div class="controls"><button id="report">Сводка</button><button id="finish">Завершить сеанс</button></div>
+      <pre id="review" hidden></pre>
+    </section>
+  </main>
+</body>
+</html>
