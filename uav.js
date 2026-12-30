@@ -3,7 +3,6 @@ window.Uav={
   height(x,z){return 9*Math.sin(x*.018)*Math.cos(z*.014)+5*Math.sin(z*.027+x*.009);},
   init(renderer){
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x849887);
-    this.scene.fog=new THREE.FogExp2(0x849887,.0025);
     this.camera=new THREE.PerspectiveCamera(50,16/9,1,1500);
     this.target=new THREE.WebGLRenderTarget(640,360);
     const geo=new THREE.PlaneGeometry(1000,1000,100,100);geo.rotateX(-Math.PI/2);

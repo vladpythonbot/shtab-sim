@@ -8,7 +8,7 @@ window.Sim={
     {name:'Начальник тыла / БК',state:'ready',report:'Снабжение ожидает разрешения.',actions:['Разрешить рейс','Отложить рейс']},
     {name:'Офицер эвакуации',state:'ready',report:'Эвакуационная группа на связи.',actions:['Разрешить рейс','Отложить рейс']}
   ],
-  events:[], battery:100, channel:1, signal:100, observedUntil:0,
+  events:[], ammo:100, shakeUntil:0, battery:100, channel:1, signal:100, observedUntil:0,
   sectorAt(x,y){return String.fromCharCode(65+Math.min(9,Math.max(0,Math.floor(x*10))))+(1+Math.min(9,Math.max(0,Math.floor(y*10))));},
   advance(dt){
     if(!this.running)return;
@@ -19,6 +19,16 @@ window.Sim={
       o.report=i===4?'Нестабильный сигнал. Требуется смена канала.':'Поступило новое решение на утверждение.';
       if(i===4)this.signal=35;
       Comms.add(i,o.report);
+    }
+    const radioBefore=Math.floor((this.time-dt)/12);
+    if(Math.floor(this.time/12)>radioBefore){
+      const n=Math.floor(this.time/12)%4;
+      const messages=['Отряд 01: замечено движение.', 'Отряд 02: запрос поддержки принят штабом.',
+        'Отряд 03: отмечены помехи связи.', 'Отряд 01: расход БК, данные обновлены.'];
+      if(n===2)this.signal=65;
+      if(n===3)this.ammo=Math.max(0,this.ammo-4);
+      Comms.add([2,3,4,5][n],messages[n]);
+      if(n===1){this.shakeUntil=this.time+.8;Comms.add(3,'Штаб: близкий залп поддержки.');}
     }
     this.battery=Math.max(0,100-Math.floor((this.time-(this.timeBatteryReset||0))/3));
   },

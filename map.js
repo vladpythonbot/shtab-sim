@@ -6,8 +6,8 @@ window.MapView={
   },
   draw(){
     const g=this.canvas.getContext('2d'),n=768;
-    g.fillStyle='#778569';g.fillRect(0,0,n,n);
-    g.strokeStyle='#657555';g.lineWidth=2;
+    g.fillStyle='#67726b';g.fillRect(0,0,n,n);
+    g.strokeStyle='#56635b';g.lineWidth=2;
     for(let k=0;k<35;k++){
       g.beginPath();
       for(let x=0;x<=n;x+=6){
