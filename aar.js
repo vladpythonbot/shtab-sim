@@ -1,8 +1,11 @@
-window.Review = {
-  init(){document.getElementById('finish').onclick=()=>{
-    Sim.running=false;
-    const out=document.getElementById('review');out.hidden=false;
-    out.textContent='Сеанс завершён.\nДокладов: '+Sim.reports+'\nМетки: '+(Sim.marks.map(m=>Sim.sectorAt(m.x,m.y)).join(', ')||'нет');
-    Comms.add('Сеанс завершён.');
-  }; }
+window.Review={
+  init(){
+    const dialog=document.getElementById('review');
+    document.getElementById('finish').onclick=()=>{
+      Sim.running=false;
+      document.getElementById('review-text').textContent='Длительность: '+Math.floor(Sim.time)+' с\nДокладов: '+Sim.reports+'\nМеток: '+Sim.marks.length+'\nРешений: '+Sim.events.filter(e=>e.message.includes('подтверждено')).length;
+      dialog.showModal();
+    };
+    document.getElementById('close-review').onclick=()=>dialog.close();
+  }
 };

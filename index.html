@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Оперативный планшет</title>
+  <title>Симулятор штаба · КНП</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="map.js"></script>
   <script defer src="uav.js"></script>
@@ -13,24 +14,19 @@
   <script defer src="main.js"></script>
 </head>
 <body>
-  <header><strong>ОПЕРАТИВНЫЙ ПЛАНШЕТ</strong><span id="clock"></span></header>
-  <main class="layout">
-    <section class="radio"><h2>Радиоэфир</h2><div id="log" role="log"></div></section>
-    <section class="map"><h2>Карта района · 4 × 4 км</h2>
-      <canvas id="map" width="640" height="640" aria-label="Карта района"></canvas>
-      <div class="controls"><button id="mark">Поставить метку</button><button id="clear">Удалить метки</button></div>
-      <p id="hint">Выберите постановку метки и нажмите на карту.</p>
-    </section>
-    <section class="monitor"><h2>Монитор наблюдения</h2>
-      <canvas id="feed" width="400" height="220" aria-label="Обзор выбранного квадрата"></canvas>
-      <label>Квадрат <select id="sector"></select></label>
-      <p id="battery"></p><progress id="charge" max="100" value="100"></progress>
-      <button id="rotate">Заменить борт</button>
-    </section>
-    <section class="status"><h2>Состояние штаба</h2><div id="staff"></div>
-      <p id="phase"></p><div class="controls"><button id="report">Сводка</button><button id="finish">Завершить сеанс</button></div>
-      <pre id="review" hidden></pre>
-    </section>
-  </main>
+  <main id="viewport" aria-label="Трёхмерный зал штаба"></main>
+  <header class="hud"><div><strong>КНП</strong> <span>Командный пункт</span></div><div id="clock"></div></header>
+  <aside id="brief" class="panel" aria-live="polite">
+    <div class="eyebrow">Канал доклада</div>
+    <h1 id="officer-name">Старший командир</h1>
+    <p id="brief-text">Общий вид. Выберите офицера или планшет.</p>
+    <div id="directives" class="actions"></div>
+  </aside>
+  <footer class="console">
+    <nav id="positions" aria-label="Позиции офицеров"></nav>
+    <div class="bottom"><span>ПКМ + мышь — обзор · 0 — стол · 1–6 — офицеры</span><button id="finish">Завершить смену (AAR)</button></div>
+  </footer>
+  <dialog id="review"><h2>Итоги смены</h2><p id="review-text"></p><button id="close-review">Закрыть</button></dialog>
+  <div id="notice" role="status" hidden></div>
 </body>
 </html>
