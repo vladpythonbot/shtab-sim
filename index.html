@@ -1,6 +1,63 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Стол координатора</title><link rel="stylesheet" href="style.css"><script defer src="engine.js"></script><script defer src="map.js"></script><script defer src="uav.js"></script><script defer src="aar.js"></script><script defer src="comms.js"></script><script defer src="sound.js"></script><script defer src="main.js"></script></head>
-<body><main class="desk"><header><div><small>ЭКСПЕДИЦИОННЫЙ ЦЕНТР</small><h1>Стол координатора <em>· E5</em></h1></div><div id="clock">05:30</div></header>
-<section class="layout"><article class="panel map"><h2>Планшет местности <span id="scale">x1</span></h2><div class="zoom"><button data-zoom="1">x1 Сектор</button><button data-zoom="2">x2 Узел</button><button data-zoom="4">x4 Точки</button></div><canvas id="terrain" width="800" height="800"></canvas><footer id="mapHint">Сектор E5 · 800 м</footer></article>
-<aside><article class="panel monitor"><h2>Монитор дрона <span id="battery">150 с</span></h2><canvas id="view" width="480" height="220"></canvas></article><article class="panel controls"><h2 id="phase">Брифинг</h2><div id="content"></div></article></aside></section>
-<nav class="toolbar"><button id="pause">Пауза</button><button id="speed">x1</button><button id="sound">Звук: выкл.</button><span>Погода · дымка</span><button id="next">Начать смену</button></nav></main><div class="cup" aria-hidden="true"><i></i><i></i></div><div class="notebook" aria-hidden="true"></div></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>КНП Роты · Рубеж E5</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="map.js"></script>
+  <script defer src="uav.js"></script>
+  <script defer src="aar.js"></script>
+  <script defer src="comms.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <main class="desk">
+    <header>
+      <div>
+        <small id="subHeader">КНП РОТЫ · ТАКТИЧЕСКИЙ ТРЕНАЖЁР</small>
+        <h1>Рабочий стол командира <em>· E5</em></h1>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <span id="trustBadge" style="font-size:12px;color:#c3b18a">Доверие: 75% · Мин: 20</span>
+        <div id="clock">05:30</div>
+      </div>
+    </header>
+    <section class="layout">
+      <article class="panel map">
+        <h2>Планшет «Кропива» <span id="scale">x1</span></h2>
+        <div class="zoom">
+          <button data-zoom="1">x1 Сектор</button>
+          <button data-zoom="2">x2 Узел</button>
+          <button data-zoom="4">x4 Позиции</button>
+          <button id="markTypeBtn" style="border-color:#e9be64;color:#e9be64">Метка: Цель</button>
+          <button id="clearMarksBtn">Очистить</button>
+        </div>
+        <canvas id="terrain" width="800" height="800"></canvas>
+        <footer id="mapHint">Сектор E5 · 800 м</footer>
+      </article>
+      <aside>
+        <article class="panel monitor">
+          <h2>Монитор БПЛА <button id="flirBtn" style="padding:2px 7px;font-size:11px;margin-left:8px">FLIR: ВЫКЛ</button> <span id="battery">150 с</span></h2>
+          <canvas id="view" width="480" height="220"></canvas>
+        </article>
+        <article class="panel controls">
+          <h2 id="phase">Совещание штаба</h2>
+          <div id="content" style="overflow-y:auto;max-height:100%"></div>
+        </article>
+      </aside>
+    </section>
+    <nav class="toolbar">
+      <button id="pause">Пауза</button>
+      <button id="speed">x1</button>
+      <button id="sound">Звук: выкл.</button>
+      <span id="weatherInfo">Погода · дымка</span>
+      <button id="next">Начать смену</button>
+    </nav>
+  </main>
+  <div class="cup" aria-hidden="true"><i></i><i></i></div>
+  <div class="notebook" aria-hidden="true"></div>
+</body>
+</html>
