@@ -1,33 +1,6 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Симулятор штаба · КСП</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script defer src="engine.js"></script>
-  <script defer src="map.js"></script>
-  <script defer src="uav.js"></script>
-  <script defer src="comms.js"></script>
-  <script defer src="aar.js"></script>
-  <script defer src="main.js"></script>
-</head>
-<body>
-  <main id="viewport" aria-label="Трёхмерный зал штаба"></main>
-  <header class="hud"><div><strong>КСП</strong> <span>Командный пункт</span></div><div id="clock"></div></header>
-  <aside id="brief" class="panel" aria-live="polite">
-    <div class="eyebrow">Канал доклада</div>
-    <h1 id="officer-name">Старший командир</h1>
-    <p id="brief-text">Общий вид. Выберите офицера или планшет.</p>
-    <div id="directives" class="actions"></div>
-  </aside>
-  <aside id="radio" aria-label="Радиоэфир"><div class="eyebrow">Радиоэфир</div><ul id="radio-feed" aria-live="polite"></ul></aside>
-  <footer class="console">
-    <nav id="positions" aria-label="Позиции офицеров"></nav>
-    <div class="bottom"><span>0 — стол · 1–6 — офицеры · клик по планшету — метка</span><button id="finish">Завершить смену (AAR)</button></div>
-  </footer>
-  <dialog id="review"><h2>Итоги смены</h2><p id="review-text"></p><button id="close-review">Закрыть</button></dialog>
-  <div id="notice" role="status" hidden></div>
-</body>
-</html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Стол координатора</title><link rel="stylesheet" href="style.css"><script defer src="engine.js"></script><script defer src="map.js"></script><script defer src="uav.js"></script><script defer src="aar.js"></script><script defer src="comms.js"></script><script defer src="sound.js"></script><script defer src="main.js"></script></head>
+<body><main class="desk"><header><div><small>ЭКСПЕДИЦИОННЫЙ ЦЕНТР</small><h1>Стол координатора <em>· E5</em></h1></div><div id="clock">05:30</div></header>
+<section class="layout"><article class="panel map"><h2>Планшет местности <span id="scale">x1</span></h2><div class="zoom"><button data-zoom="1">x1 Сектор</button><button data-zoom="2">x2 Узел</button><button data-zoom="4">x4 Точки</button></div><canvas id="terrain" width="800" height="800"></canvas><footer id="mapHint">Сектор E5 · 800 м</footer></article>
+<aside><article class="panel monitor"><h2>Монитор дрона <span id="battery">150 с</span></h2><canvas id="view" width="480" height="220"></canvas></article><article class="panel controls"><h2 id="phase">Брифинг</h2><div id="content"></div></article></aside></section>
+<nav class="toolbar"><button id="pause">Пауза</button><button id="speed">x1</button><button id="sound">Звук: выкл.</button><span>Погода · дымка</span><button id="next">Начать смену</button></nav></main><div class="cup" aria-hidden="true"><i></i><i></i></div><div class="notebook" aria-hidden="true"></div></body></html>
