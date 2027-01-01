@@ -1,63 +1,291 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>КНП Роты · Рубеж E5</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="engine.js"></script>
-  <script defer src="map.js"></script>
-  <script defer src="uav.js"></script>
-  <script defer src="aar.js"></script>
-  <script defer src="comms.js"></script>
-  <script defer src="sound.js"></script>
-  <script defer src="main.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>АРМ КОМАНДИРА РОТЫ · СЕКТОР E5</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="desk">
-    <header>
-      <div>
-        <small id="subHeader">КНП РОТЫ · ТАКТИЧЕСКИЙ ТРЕНАЖЁР</small>
-        <h1>Рабочий стол командира <em>· E5</em></h1>
+<div id="app">
+
+  <!-- ================= ВЕРХНЯЯ ПАНЕЛЬ ================= -->
+  <header id="topbar">
+    <div class="tb-left">
+      <div id="link-indicator" class="link-ok" title="Состояние связи">
+        <span class="link-dot"></span>
+        <span id="link-text">СВЯЗЬ: УСТОЙЧИВАЯ</span>
       </div>
-      <div style="display:flex;gap:14px;align-items:center">
-        <span id="trustBadge" style="font-size:12px;color:#c3b18a">Доверие: 75% · Мин: 20</span>
-        <div id="clock">05:30</div>
+      <div class="tb-title">
+        АРМ КОМАНДИРА РОТЫ <span class="tb-sep">·</span> СЕКТОР E5
       </div>
-    </header>
-    <section class="layout">
-      <article class="panel map">
-        <h2>Планшет «Кропива» <span id="scale">x1</span></h2>
-        <div class="zoom">
-          <button data-zoom="1">x1 Сектор</button>
-          <button data-zoom="2">x2 Узел</button>
-          <button data-zoom="4">x4 Позиции</button>
-          <button id="markTypeBtn" style="border-color:#e9be64;color:#e9be64">Метка: Цель</button>
-          <button id="clearMarksBtn">Очистить</button>
+    </div>
+
+    <div class="tb-center">
+      <button id="tab-map" class="tab-btn active">ПЛАНШЕТ «КРОПИВА»</button>
+      <button id="tab-uav" class="tab-btn">ПОСТ БПЛА</button>
+      <span class="tb-hint">Tab — переключение</span>
+    </div>
+
+    <div class="tb-right">
+      <div class="tb-stat">
+        <span class="tb-stat-label">РУБЕЖ E5</span>
+        <span class="tb-stat-value" id="stat-line">100%</span>
+      </div>
+      <div class="tb-stat">
+        <span class="tb-stat-label">ДОВЕРИЕ ШТАБА</span>
+        <span class="tb-stat-value" id="stat-trust">75%</span>
+      </div>
+      <div class="tb-stat tb-ammo">
+        <span class="tb-stat-label">БК</span>
+        <span class="ammo-pill of">ОФ <b id="ammo-of">24</b></span>
+        <span class="ammo-pill sm">Дым <b id="ammo-sm">8</b></span>
+        <span class="ammo-pill il">Осв <b id="ammo-il">6</b></span>
+      </div>
+      <div class="tb-clock">
+        <span class="tb-stat-label">ТАКТИЧЕСКОЕ ВРЕМЯ</span>
+        <span id="clock">05:30</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= ЦЕНТРАЛЬНАЯ РАБОЧАЯ ЗОНА ================= -->
+  <main id="workspace">
+
+    <!-- ---------- Вкладка 1: Планшет «Кропива» ---------- -->
+    <section id="view-map" class="view active">
+      <div id="map-wrap">
+        <canvas id="map-canvas" width="800" height="800"></canvas>
+
+        <!-- Слой ручных тактических пометок и палетки -->
+        <canvas id="map-overlay" width="800" height="800"></canvas>
+
+        <!-- Переключатель слоёв -->
+        <div id="layer-switch">
+          <button class="layer-btn active" data-layer="hybrid">ГИБРИД</button>
+          <button class="layer-btn" data-layer="sat">СПУТНИК</button>
+          <button class="layer-btn" data-layer="topo">ТОПО</button>
         </div>
-        <canvas id="terrain" width="800" height="800"></canvas>
-        <footer id="mapHint">Сектор E5 · 800 м</footer>
-      </article>
-      <aside>
-        <article class="panel monitor">
-          <h2>Монитор БПЛА <button id="flirBtn" style="padding:2px 7px;font-size:11px;margin-left:8px">FLIR: ВЫКЛ</button> <span id="battery">150 с</span></h2>
-          <canvas id="view" width="480" height="220"></canvas>
-        </article>
-        <article class="panel controls">
-          <h2 id="phase">Совещание штаба</h2>
-          <div id="content" style="overflow-y:auto;max-height:100%"></div>
-        </article>
-      </aside>
+
+        <!-- Кнопка палетки -->
+        <button id="btn-palette" title="Офицерская палетка-транспортир">ПАЛЕТКА</button>
+
+        <!-- Линейка дистанции/азимута -->
+        <div id="ruler-readout" class="hidden">
+          <span id="ruler-dist">0 м</span>
+          <span id="ruler-az">000°</span>
+        </div>
+
+        <!-- Координатная сетка-подпись -->
+        <div id="grid-label">СЕТКА 100×100 м · A–H / 1–8</div>
+      </div>
+
+      <!-- Полевой блокнот командира (левый нижний угол стола) -->
+      <div id="notebook" class="collapsed">
+        <div id="notebook-spine" title="Полевой блокнот (N)">
+          <span>БЛОКНОТ</span>
+        </div>
+        <div id="notebook-pages">
+          <div class="nb-tabs">
+            <button class="nb-tab active" data-page="0">Позывные</button>
+            <button class="nb-tab" data-page="1">Стрельба</button>
+            <button class="nb-tab" data-page="2">РЭБ</button>
+            <button class="nb-tab" data-page="3">Заметки</button>
+          </div>
+          <div class="nb-page active" data-page="0">
+            <h4>Позывные и ориентиры</h4>
+            <ul class="nb-list">
+              <li><b>Ор.1 «Перекрёсток»</b> — кв. E5</li>
+              <li><b>Ор.2 «Высота»</b> — кв. C3</li>
+              <li><b>Ор.3 «Хутор»</b> — кв. F4</li>
+              <li><b>Ор.4 «Балка»</b> — кв. D6</li>
+            </ul>
+          </div>
+          <div class="nb-page" data-page="1">
+            <h4>Таблица стрельбы (снос ветром, м)</h4>
+            <table class="nb-table">
+              <thead><tr><th>Ветер</th><th>2 м/с</th><th>4 м/с</th><th>6 м/с</th></tr></thead>
+              <tbody>
+                <tr><td>С</td><td>−18</td><td>−36</td><td>−54</td></tr>
+                <tr><td>СВ</td><td>−12</td><td>−25</td><td>−38</td></tr>
+                <tr><td>В</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>ЮВ</td><td>+12</td><td>+25</td><td>+38</td></tr>
+                <tr><td>Ю</td><td>+18</td><td>+36</td><td>+54</td></tr>
+                <tr><td>ЮЗ</td><td>+12</td><td>+25</td><td>+38</td></tr>
+                <tr><td>З</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>СЗ</td><td>−12</td><td>−25</td><td>−38</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nb-page" data-page="2">
+            <h4>Частоты РЭБ (резерв)</h4>
+            <ul class="nb-list">
+              <li>Осн: <b>145.200 МГц</b></li>
+              <li>Рез.1: <b>146.750 МГц</b></li>
+              <li>Рез.2: <b>148.100 МГц</b></li>
+              <li>Рез.3: <b>149.450 МГц</b></li>
+            </ul>
+          </div>
+          <div class="nb-page" data-page="3">
+            <h4>Заметки командира</h4>
+            <textarea id="nb-notes" placeholder="Ручные записи по ходу боя..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Входящие бланки БЧР (Papers, Please) -->
+      <div id="dispatch-stack"></div>
     </section>
-    <nav class="toolbar">
-      <button id="pause">Пауза</button>
-      <button id="speed">x1</button>
-      <button id="sound">Звук: выкл.</button>
-      <span id="weatherInfo">Погода · дымка</span>
-      <button id="next">Начать смену</button>
-    </nav>
+
+    <!-- ---------- Вкладка 2: Пост БПЛА ---------- -->
+    <section id="view-uav" class="view">
+      <div id="uav-layout">
+        <div id="uav-screen-wrap">
+          <canvas id="uav-canvas" width="640" height="480"></canvas>
+          <div id="uav-osd">
+            <div class="osd-corner tl">
+              <span id="uav-name">БОРТ-1 (РАЗВЕДЧИК)</span>
+              <span id="uav-mode">FLIR WHITE-HOT</span>
+            </div>
+            <div class="osd-corner tr">
+              <span id="uav-zoom">ЗУМ 1x</span>
+              <span id="uav-batt">БАТ 160с</span>
+            </div>
+            <div class="osd-corner bl">
+              <span id="uav-coords">X:000 Y:000</span>
+            </div>
+            <div class="osd-corner br">
+              <span id="uav-reb-status">РЭБ: НЕТ</span>
+            </div>
+          </div>
+          <div id="uav-jam-overlay" class="hidden">
+            <div class="jam-noise"></div>
+            <div class="jam-text">ГЛУШЕНИЕ · ПОТЕРЯ СИГНАЛА</div>
+          </div>
+        </div>
+
+        <aside id="uav-side">
+          <div class="uav-panel">
+            <h3>ПАРК БПЛА</h3>
+            <button class="uav-select active" data-uav="0">Борт-1 · Разведчик</button>
+            <button class="uav-select" data-uav="1">Борт-2 · Ударный</button>
+          </div>
+          <div class="uav-panel">
+            <h3>УПРАВЛЕНИЕ</h3>
+            <div class="uav-row">
+              <button id="uav-zoom-btn">ЗУМ</button>
+              <button id="uav-flir-btn">FLIR</button>
+            </div>
+            <div class="uav-row">
+              <button id="uav-freq-btn">СМЕНА ЧАСТОТЫ</button>
+            </div>
+            <div class="uav-row">
+              <button id="uav-drop-btn">СБРОС ПО ЦЕЛИ</button>
+            </div>
+          </div>
+          <div class="uav-panel">
+            <h3>ТЕЛЕМЕТРИЯ</h3>
+            <div class="uav-tele">
+              <div><span>Высота:</span><b id="tele-alt">120 м</b></div>
+              <div><span>Курс:</span><b id="tele-hdg">045°</b></div>
+              <div><span>Скорость:</span><b id="tele-spd">18 м/с</b></div>
+              <div><span>Подвесы:</span><b id="tele-pylons">—</b></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
-  <div class="cup" aria-hidden="true"><i></i><i></i></div>
-  <div class="notebook" aria-hidden="true"></div>
+
+  <!-- ================= ПРАВАЯ КОМАНДНАЯ КОНСОЛЬ ================= -->
+  <aside id="console">
+    <div class="con-section">
+      <h3>РАСЧЁТЫ КНП</h3>
+      <div id="crew-list">
+        <div class="crew-item" data-crew="radio">
+          <span class="crew-name">Радист</span>
+          <span class="crew-status ready">ГОТОВ</span>
+        </div>
+        <div class="crew-item" data-crew="mortar">
+          <span class="crew-name">Миномёт</span>
+          <span class="crew-status ready">ГОТОВ</span>
+        </div>
+        <div class="crew-item" data-crew="evac">
+          <span class="crew-name">Гр. эвакуации</span>
+          <span class="crew-status ready">ГОТОВ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="con-section">
+      <h3>ОТДЕЛЕНИЯ</h3>
+      <div id="squad-list"></div>
+    </div>
+
+    <div class="con-section">
+      <h3>КОРРЕКТУРА МИНОМЁТА</h3>
+      <div id="mortar-panel">
+        <div class="mortar-target">Цель: <b id="mortar-target">—</b></div>
+        <div class="mortar-grid">
+          <button class="m-btn" data-corr="left">← Левее 25м</button>
+          <button class="m-btn" data-corr="right">Правее 25м →</button>
+          <button class="m-btn" data-corr="far">↑ Дальше 25м</button>
+          <button class="m-btn" data-corr="near">↓ Ближе 25м</button>
+        </div>
+        <div class="mortar-actions">
+          <button id="mortar-sight" class="m-action">Пристрелка (1)</button>
+          <button id="mortar-salvo" class="m-action">Беглый (4)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="con-section">
+      <h3>ОСЦИЛЛОГРАФ СВЯЗИ</h3>
+      <canvas id="scope" width="340" height="70"></canvas>
+    </div>
+
+    <div class="con-section con-radio">
+      <h3>РАДИОЭФИР</h3>
+      <div id="radio-log"></div>
+    </div>
+  </aside>
+
+  <!-- ================= НИЖНЯЯ ПАНЕЛЬ ================= -->
+  <footer id="bottombar">
+    <div class="bb-left">
+      <button id="btn-pause" class="bb-btn">ПАУЗА <span class="bb-key">Space</span></button>
+      <button id="btn-speed" class="bb-btn">СКОРОСТЬ x1</button>
+      <button id="btn-sound" class="bb-btn">ЗВУК: ВКЛ</button>
+    </div>
+
+    <div class="bb-center">
+      <button class="bb-toggle" id="toggle-battery" title="Резерв АКБ +50с">
+        <span class="tog-led"></span> РЕЗЕРВ АКБ +50с
+      </button>
+      <button class="bb-toggle" id="toggle-flare" title="Осветительная люстра">
+        <span class="tog-led"></span> ОСВЕТИТЕЛЬНАЯ ЛЮСТРА
+      </button>
+      <button class="bb-toggle" id="toggle-barrage" title="Залп старшего начальника">
+        <span class="tog-led"></span> ЗАЛП СТ. НАЧАЛЬНИКА
+      </button>
+    </div>
+
+    <div class="bb-right">
+      <button id="btn-phase" class="bb-phase">НАЧАТЬ СМЕНУ</button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ================= AAR-МОДАЛ ================= -->
+<div id="aar-modal" class="modal hidden">
+  <div class="modal-box">
+    <h2>РАЗБОР ПОЛЁТОВ · AAR</h2>
+    <div id="aar-content"></div>
+    <button id="aar-close" class="bb-phase">ЗАКРЫТЬ</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
